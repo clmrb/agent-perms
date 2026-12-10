@@ -1,0 +1,18 @@
+[bash]
+allow = ["ls", "git status"]
+deny = ["sudo"]
+
+[read]
+tools = ["read_file"]
+paths = ["/opt/reference"]
+
+[autonomous]
+deny = ["git push"]
+
+[[target]]
+path = ".vibe/config.toml"
+autonomous = false
+
+[[target]]
+path = ".vibe/agents/autonomous.toml"
+autonomous = true
