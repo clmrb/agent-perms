@@ -1,6 +1,6 @@
 /**
  * Command dispatch: claude | vibe [--autonomous] | regen | check.
- * Exit codes: 0 ok, 1 stale target (check), 2 usage or config error.
+ * Exit codes: 0 ok (and --help), 1 stale target (check), 2 usage or config error.
  */
 import { claudeFragment } from "./claude.ts";
 import { ConfigError, loadConfig } from "./config.ts";
@@ -10,6 +10,7 @@ import { vibeBlock } from "./vibe.ts";
 const USAGE = `agent-perms: generate harness permission configs from one canonical file.
 
 Usage:
+  agent-perms --help                       print this help
   agent-perms [--config FILE] claude       print the "permissions" JSON fragment for a Claude Code
                                            settings file (Bash(cmd), Bash(cmd:*), Read grants)
   agent-perms [--config FILE] vibe [--autonomous]
@@ -25,6 +26,10 @@ declared in the config as [[target]] tables: path (relative to the config file)
 and autonomous (boolean).`;
 
 export function main(argv: string[]): number {
+  if (argv.includes("--help") || argv.includes("-h")) {
+    console.log(USAGE);
+    return 0;
+  }
   let configPath = "permissions.toml";
   const args: string[] = [];
   for (let i = 0; i < argv.length; i++) {

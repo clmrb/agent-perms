@@ -29,6 +29,12 @@ test("no command or unknown command/flag prints usage and exits 2", () => {
   assert.equal(main(["--config"]), 2);
 });
 
+test("--help and -h print usage and exit 0, even without a config", () => {
+  assert.equal(main(["--help"]), 0);
+  assert.equal(main(["-h"]), 0);
+  assert.equal(main(["--config", "/nonexistent/permissions.toml", "check", "--help"]), 0);
+});
+
 test("missing config file exits 2 with a clear message", () => {
   assert.equal(main(["--config", "/nonexistent/permissions.toml", "check"]), 2);
 });
