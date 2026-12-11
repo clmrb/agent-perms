@@ -82,19 +82,37 @@ Generated blocks in sync with permissions.toml
 
 ## Install
 
-From npm (compiled JavaScript, no runtime dependency, Node 22+):
+Try it without installing anything (Node 22+):
+
+```sh
+npx @clmrb/agent-perms check        # or: pnpm dlx @clmrb/agent-perms check
+```
+
+As a dev dependency, so CI and teammates run the same version:
 
 ```sh
 pnpm add -D --save-exact @clmrb/agent-perms   # or: npm install -D --save-exact @clmrb/agent-perms
 pnpm exec agent-perms check
 ```
 
-Also on JSR, as TypeScript sources: `deno run --allow-read --allow-write jsr:@clmrb/agent-perms/cli check`,
+As a command on your machine, outside any JavaScript project: one self-contained file
+(~17 KB) run by your Node 22+, verified against the release checksums and installed to
+`~/.local/bin` (`AGENT_PERMS_INSTALL_DIR` changes it, `AGENT_PERMS_VERSION=v0.1.2` pins it):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/clmrb/agent-perms/main/install.sh | sh
+```
+
+Or download `agent-perms.mjs` from a [release](https://github.com/clmrb/agent-perms/releases)
+and run `node agent-perms.mjs check`; `gh attestation verify agent-perms.mjs --repo clmrb/agent-perms`
+checks it was built by this repository's `Release` workflow.
+
+With Deno, from JSR (TypeScript sources): `deno run --allow-read --allow-write jsr:@clmrb/agent-perms/cli check`,
 or `pnpm add -D jsr:@clmrb/agent-perms` (pnpm 10.9+). The npm package is the one that
 provides the `agent-perms` command.
 
-Every release is published to both registries from this repository's `Release` workflow,
-without any stored token (OIDC trusted publishing), with a provenance attestation:
+Every release is published to npm, JSR and GitHub releases from this repository's `Release`
+workflow, without any stored token (OIDC trusted publishing), with a provenance attestation:
 `npm audit signatures` checks the npm one; JSR shows it on the package page.
 
 Without npm: vendor the `src/` directory into your repository, or clone this repository
@@ -150,6 +168,8 @@ jobs:
 
 ## Changelog
 
+- 0.1.2: `install.sh` and a single-file `agent-perms.mjs` attached to each GitHub release
+  (checksums, build provenance attestation); `npx` / `pnpm dlx` documented.
 - 0.1.1: npm package `@clmrb/agent-perms` (compiled to `dist/`) and JSR package of the same name; Claude read grants use
   `//` for absolute paths (a single `/` is relative to the settings file in Claude Code);
   `--help` exits 0; duplicate commands are listed once.
