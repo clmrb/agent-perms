@@ -126,7 +126,7 @@ Generated blocks in sync with permissions.toml
 
 ## Install details
 
-- `install.sh`: `AGENT_PERMS_INSTALL_DIR` changes the destination, `AGENT_PERMS_VERSION=v0.1.3`
+- `install.sh`: `AGENT_PERMS_INSTALL_DIR` changes the destination, `AGENT_PERMS_VERSION=v0.1.4`
   pins a release. It refuses a file that does not match the release `SHA256SUMS`.
 - Manual download: take `agent-perms.mjs` from a [release](https://github.com/clmrb/agent-perms/releases)
   and run `node agent-perms.mjs check`; `gh attestation verify agent-perms.mjs --repo clmrb/agent-perms`
@@ -190,6 +190,8 @@ jobs:
 
 ## Changelog
 
+- 0.1.4: README with install methods up front and badges on npm and JSR; code linted and
+  formatted with Biome; the release retries npm publishing on a transparency log error.
 - 0.1.3: API documentation for JSR (module docs, `main`); tested on Node, Deno and Bun.
 - 0.1.2: `install.sh` and a single-file `agent-perms.mjs` attached to each GitHub release
   (checksums, build provenance attestation); `npx` / `pnpm dlx` documented.
