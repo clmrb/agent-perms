@@ -1,6 +1,16 @@
 /**
- * Command dispatch: claude | vibe [--autonomous] | regen | check.
- * Exit codes: 0 ok (and --help), 1 stale target (check), 2 usage or config error.
+ * Programmatic entry point of agent-perms: one canonical `permissions.toml`
+ * generates the permission configs of several AI coding agent harnesses
+ * (Claude Code, Mistral Vibe) and checks they stay in sync.
+ *
+ * @example Check every target declared in permissions.toml
+ * ```ts
+ * import { main } from "@clmrb/agent-perms";
+ *
+ * const exitCode = main(["--config", "permissions.toml", "check"]);
+ * ```
+ *
+ * @module
  */
 import { claudeFragment } from "./claude.ts";
 import { ConfigError, loadConfig } from "./config.ts";
@@ -25,6 +35,18 @@ The config defaults to permissions.toml in the current directory. Targets are
 declared in the config as [[target]] tables: path (relative to the config file)
 and autonomous (boolean).`;
 
+/**
+ * Runs one agent-perms command, exactly as the `agent-perms` CLI does, and
+ * returns its exit code instead of exiting the process.
+ *
+ * Commands: `claude`, `vibe [--autonomous]`, `regen`, `check`; `--config FILE`
+ * selects the canonical file (default `permissions.toml` in the current
+ * directory), `--help` prints the usage. Output goes to stdout, errors to stderr.
+ *
+ * @param argv Command-line arguments, without the runtime and script paths.
+ * @returns 0 on success (and for `--help`), 1 when `check` finds a stale
+ * target, 2 on a usage or configuration error.
+ */
 export function main(argv: string[]): number {
   if (argv.includes("--help") || argv.includes("-h")) {
     console.log(USAGE);
