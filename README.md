@@ -7,6 +7,10 @@
 **One file to govern them all.** One canonical permissions file for AI coding agents,
 many harnesses, zero drift.
 
+<p align="center">
+  <img src="docs/demo.svg" alt="Demo: after adding pnpm test to permissions.toml, check reports .vibe/config.toml as stale, regen rewrites its allowlist, check reports it in sync." width="960">
+</p>
+
 ## The problem
 
 Every AI coding agent harness ships its own permission config: Claude Code reads a
