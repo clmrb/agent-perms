@@ -73,13 +73,23 @@ Generated blocks in sync with permissions.toml
 
 ## Install
 
-Zero dependency, zero build: plain TypeScript that Node runs natively.
+From npm (compiled JavaScript, no runtime dependency, Node 22+):
 
-- Node 23.6+ runs it as is; Node 22 needs `NODE_OPTIONS=--experimental-strip-types`.
-- Vendor the `src/` directory into your repository (simplest, reviewable), or clone
-  this repository and call `node /path/to/agent-perms/src/cli.ts`.
-- Tests need nothing: `node --test src/*.test.ts`. The typecheck needs the dev
-  dependencies (TypeScript and Node types): `pnpm install`, then `pnpm run typecheck`.
+```sh
+pnpm add -D --save-exact @clmrb/agent-perms   # or: npm install -D --save-exact @clmrb/agent-perms
+pnpm exec agent-perms check
+```
+
+Every release is published from this repository's `Release` workflow through npm
+trusted publishing, with a provenance attestation: `npm audit signatures` checks it.
+
+Without npm: vendor the `src/` directory into your repository, or clone this repository
+and call `node /path/to/agent-perms/src/cli.ts` (Node 23.6+ runs the TypeScript as is;
+Node 22 needs `NODE_OPTIONS=--experimental-strip-types`). Node does not strip types
+under `node_modules`, which is why the npm package ships compiled JavaScript.
+
+Development: `node --test src/*.test.ts` needs nothing; the typecheck and the build need
+the dev dependencies: `pnpm install`, then `pnpm run typecheck` and `pnpm run build`.
 
 ## CI
 
@@ -99,11 +109,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-      - run: node src/cli.ts --config permissions.toml check
-      - run: node --test src/*.test.ts
+      # With @clmrb/agent-perms in devDependencies (vendored copy: node src/cli.ts check).
+      - run: corepack enable && pnpm install --frozen-lockfile
+      - run: pnpm exec agent-perms --config permissions.toml check
 ```
 
 ## Limitations
@@ -120,6 +133,13 @@ jobs:
   enforces them.
 - Claude Code settings files are applied by hand: the agent never edits its own
   permission file.
+
+## Changelog
+
+- 0.1.1: npm package `@clmrb/agent-perms` (compiled to `dist/`); Claude read grants use
+  `//` for absolute paths (a single `/` is relative to the settings file in Claude Code);
+  `--help` exits 0; duplicate commands are listed once.
+- 0.1.0: first public version.
 
 ## License
 

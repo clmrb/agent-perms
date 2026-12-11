@@ -27,3 +27,16 @@ jobs:
           pnpm install --frozen-lockfile
       - name: Typecheck
         run: pnpm run typecheck
+      - name: Build and smoke-test the packed package (runs from node_modules)
+        run: |
+          pnpm run build
+          mkdir -p "$RUNNER_TEMP/pack/consumer"
+          pnpm pack --pack-destination "$RUNNER_TEMP/pack"
+          cd "$RUNNER_TEMP/pack/consumer"
+          echo '{"private":true}' > package.json
+          npm install --no-audit --no-fund --ignore-scripts "$RUNNER_TEMP"/pack/*.tgz
+          ./node_modules/.bin/agent-perms --help
+          cp "$GITHUB_WORKSPACE/permissions.example.toml" permissions.toml
+          sed -i '/^\[\[target\]\]/,$d' permissions.toml
+          ./node_modules/.bin/agent-perms claude > /dev/null
+          ./node_modules/.bin/agent-perms check

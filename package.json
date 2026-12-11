@@ -1,19 +1,44 @@
 {
-  "name": "agent-perms",
-  "version": "0.1.0",
+  "name": "@clmrb/agent-perms",
+  "version": "0.1.1",
   "description": "One canonical permissions file for AI coding agents, many harnesses, zero drift.",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/clmrb/agent-perms.git"
+  },
+  "homepage": "https://github.com/clmrb/agent-perms#readme",
+  "bugs": {
+    "url": "https://github.com/clmrb/agent-perms/issues"
+  },
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "mistral-vibe",
+    "permissions",
+    "allowlist"
+  ],
   "packageManager": "pnpm@12.9.0",
   "bin": {
-    "agent-perms": "src/cli.ts"
+    "agent-perms": "dist/cli.js"
   },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
   "engines": {
-    "node": ">=22.6"
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "scripts": {
     "test": "node --test src/*.test.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json"
   },
   "devDependencies": {
     "@types/node": "24.0.0",
