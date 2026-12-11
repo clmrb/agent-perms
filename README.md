@@ -80,8 +80,13 @@ pnpm add -D --save-exact @clmrb/agent-perms   # or: npm install -D --save-exact 
 pnpm exec agent-perms check
 ```
 
-Every release is published from this repository's `Release` workflow through npm
-trusted publishing, with a provenance attestation: `npm audit signatures` checks it.
+Also on JSR, as TypeScript sources: `deno run --allow-read --allow-write jsr:@clmrb/agent-perms/cli check`,
+or `pnpm add -D jsr:@clmrb/agent-perms` (pnpm 10.9+). The npm package is the one that
+provides the `agent-perms` command.
+
+Every release is published to both registries from this repository's `Release` workflow,
+without any stored token (OIDC trusted publishing), with a provenance attestation:
+`npm audit signatures` checks the npm one; JSR shows it on the package page.
 
 Without npm: vendor the `src/` directory into your repository, or clone this repository
 and call `node /path/to/agent-perms/src/cli.ts` (Node 23.6+ runs the TypeScript as is;
@@ -136,7 +141,7 @@ jobs:
 
 ## Changelog
 
-- 0.1.1: npm package `@clmrb/agent-perms` (compiled to `dist/`); Claude read grants use
+- 0.1.1: npm package `@clmrb/agent-perms` (compiled to `dist/`) and JSR package of the same name; Claude read grants use
   `//` for absolute paths (a single `/` is relative to the settings file in Claude Code);
   `--help` exits 0; duplicate commands are listed once.
 - 0.1.0: first public version.

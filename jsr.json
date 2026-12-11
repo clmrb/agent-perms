@@ -1,0 +1,14 @@
+{
+  "$schema": "https://jsr.io/schema/config-file.v1.json",
+  "name": "@clmrb/agent-perms",
+  "version": "0.1.1",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/main.ts",
+    "./cli": "./src/cli.ts"
+  },
+  "publish": {
+    "include": ["src/**/*.ts", "README.md", "LICENSE"],
+    "exclude": ["src/**/*.test.ts", "src/fixtures"]
+  }
+}
