@@ -59,3 +59,12 @@ jobs:
           pnpm install --frozen-lockfile
       - name: JSR dry run (slow types, published file list)
         run: deno publish --dry-run
+      - name: Single-file bundle (the release asset) runs on Node
+        run: |
+          deno bundle --platform node -o "$RUNNER_TEMP/agent-perms.mjs" src/cli.ts
+          cd "$RUNNER_TEMP"
+          cp "$GITHUB_WORKSPACE/permissions.example.toml" permissions.toml
+          sed -i '/^\[\[target\]\]/,$d' permissions.toml
+          node agent-perms.mjs check
+      - name: install.sh parses
+        run: sh -n install.sh
