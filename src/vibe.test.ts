@@ -1,8 +1,8 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MARK_BEGIN, MARK_END, vibeBlock, vibeDeny } from "./vibe.ts";
-import { parseToml } from "./toml.ts";
+import { test } from "node:test";
 import type { Config } from "./config.ts";
+import { parseToml } from "./toml.ts";
+import { MARK_BEGIN, MARK_END, vibeBlock, vibeDeny } from "./vibe.ts";
 
 function makeConfig(overrides: Partial<Config> = {}): Config {
   return {

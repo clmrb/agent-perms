@@ -13,7 +13,7 @@
  * @module
  */
 import { claudeFragment } from "./claude.ts";
-import { ConfigError, loadConfig } from "./config.ts";
+import { type Config, ConfigError, loadConfig } from "./config.ts";
 import { checkTargets, regenTargets } from "./targets.ts";
 import { vibeBlock } from "./vibe.ts";
 
@@ -74,8 +74,7 @@ export function main(argv: string[]): number {
     return 2;
   }
   const knownFlags = command === "vibe" ? ["--autonomous"] : [];
-  const unknown =
-    args.slice(1).filter((arg) => arg.startsWith("-") && !knownFlags.includes(arg));
+  const unknown = args.slice(1).filter((arg) => arg.startsWith("-") && !knownFlags.includes(arg));
   if (
     unknown.length > 0 ||
     (command !== "claude" && command !== "vibe" && command !== "regen" && command !== "check")
@@ -83,7 +82,7 @@ export function main(argv: string[]): number {
     console.error(USAGE);
     return 2;
   }
-  let config;
+  let config: Config;
   try {
     config = loadConfig(configPath);
   } catch (error) {
@@ -110,9 +109,7 @@ export function main(argv: string[]): number {
   }
   const { stale } = checkTargets(config);
   if (stale.length > 0) {
-    console.log(
-      `Stale generated blocks (edit ${configPath}, then \`agent-perms regen\`):`,
-    );
+    console.log(`Stale generated blocks (edit ${configPath}, then \`agent-perms regen\`):`);
     for (const path of stale) {
       console.log(`  ${path}`);
     }
