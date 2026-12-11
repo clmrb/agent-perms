@@ -168,6 +168,7 @@ jobs:
 
 ## Changelog
 
+- 0.1.3: API documentation for JSR (module docs, `main`); tested on Node, Deno and Bun.
 - 0.1.2: `install.sh` and a single-file `agent-perms.mjs` attached to each GitHub release
   (checksums, build provenance attestation); `npx` / `pnpm dlx` documented.
 - 0.1.1: npm package `@clmrb/agent-perms` (compiled to `dist/`) and JSR package of the same name; Claude read grants use
