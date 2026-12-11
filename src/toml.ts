@@ -69,7 +69,7 @@ export function parseToml(text: string): TomlTable {
       if (c === "\n") fail("newline inside a single-line string");
       if (quote === '"' && c === "\\") {
         pos++;
-        const escape = text[pos];
+        const escaped = text[pos];
         const simple: Record<string, string> = {
           '"': '"',
           "\\": "\\",
@@ -79,13 +79,13 @@ export function parseToml(text: string): TomlTable {
           f: "\f",
           r: "\r",
         };
-        if (escape !== undefined && escape in simple) {
-          out += simple[escape];
+        if (escaped !== undefined && escaped in simple) {
+          out += simple[escaped];
           pos++;
           continue;
         }
-        if (escape === "u" || escape === "U") {
-          const width = escape === "u" ? 4 : 8;
+        if (escaped === "u" || escaped === "U") {
+          const width = escaped === "u" ? 4 : 8;
           const hex = text.slice(pos + 1, pos + 1 + width);
           if (hex.length < width || !/^[0-9a-fA-F]+$/.test(hex)) {
             fail("invalid unicode escape");
@@ -125,7 +125,9 @@ export function parseToml(text: string): TomlTable {
       if (/[.e]/.test(raw.slice(1))) return parseFloat(raw);
       return parseInt(raw, 10);
     }
-    return fail("unsupported value (multi-line strings, dates and inline tables are not supported)");
+    return fail(
+      "unsupported value (multi-line strings, dates and inline tables are not supported)",
+    );
   }
 
   function parseArray(): TomlValue[] {

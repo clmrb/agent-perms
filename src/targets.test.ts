@@ -1,8 +1,8 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { test } from "node:test";
 import { loadConfig } from "./config.ts";
 import { checkTargets, regenTargets, replaceBlock } from "./targets.ts";
 import { MARK_BEGIN, MARK_END, vibeBlock } from "./vibe.ts";
@@ -45,10 +45,7 @@ test("regen preserves the surrounding file, including an applied_migrations stam
   const dir = setup();
   mkdirSync(join(dir, ".vibe"), { recursive: true });
   const target = join(dir, ".vibe/config.toml");
-  writeFileSync(
-    target,
-    'applied_migrations = ["some_migration_v1"]\n\n[theme]\ndark = true\n',
-  );
+  writeFileSync(target, 'applied_migrations = ["some_migration_v1"]\n\n[theme]\ndark = true\n');
   const config = loadConfig(join(dir, "permissions.toml"));
   regenTargets(config);
   const text = readFileSync(target, "utf8");
@@ -70,10 +67,7 @@ test("regen is idempotent (second run leaves the file byte-identical)", () => {
 test("check passes after regen, fails on a stale, missing or unparsable target", () => {
   const dir = setup();
   const config = loadConfig(join(dir, "permissions.toml"));
-  assert.deepEqual(checkTargets(config).stale, [
-    ".vibe/config.toml",
-    "agents/autonomous.toml",
-  ]);
+  assert.deepEqual(checkTargets(config).stale, [".vibe/config.toml", "agents/autonomous.toml"]);
   regenTargets(config);
   assert.deepEqual(checkTargets(config).stale, []);
 

@@ -37,10 +37,13 @@
   },
   "scripts": {
     "test": "node --test src/*.test.ts",
+    "lint": "biome check",
+    "lint:fix": "biome check --write",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "build": "tsc -p tsconfig.build.json"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@types/node": "24.19.4",
     "typescript": "7.0.2"
   }

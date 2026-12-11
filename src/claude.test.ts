@@ -1,5 +1,5 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
+import { test } from "node:test";
 import { claudeFragment, claudeReadGrant } from "./claude.ts";
 import type { Config } from "./config.ts";
 
@@ -42,7 +42,10 @@ test("duplicate commands are listed once", () => {
   const fragment = JSON.parse(
     claudeFragment(makeConfig({ allow: ["ls", "ls"], deny: ["tmux", "tmux"] })),
   );
-  assert.deepEqual(fragment.permissions.allow.filter((r: string) => r === "Bash(ls)"), ["Bash(ls)"]);
+  assert.deepEqual(
+    fragment.permissions.allow.filter((r: string) => r === "Bash(ls)"),
+    ["Bash(ls)"],
+  );
   assert.deepEqual(fragment.permissions.deny, ["Bash(tmux:*)"]);
 });
 
