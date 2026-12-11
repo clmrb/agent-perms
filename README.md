@@ -1,6 +1,16 @@
 # agent-perms
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/@clmrb/agent-perms"><img src="https://img.shields.io/npm/v/@clmrb/agent-perms?logo=npm&label=npm" alt="npm version"></a>
+  <a href="https://jsr.io/@clmrb/agent-perms"><img src="https://jsr.io/badges/@clmrb/agent-perms" alt="JSR version"></a>
+  <a href="https://jsr.io/@clmrb/agent-perms/score"><img src="https://jsr.io/badges/@clmrb/agent-perms/score" alt="JSR score"></a>
+  <a href="https://github.com/clmrb/agent-perms/releases/latest"><img src="https://img.shields.io/github/v/release/clmrb/agent-perms?logo=github&label=release" alt="GitHub release"></a>
+  <a href="https://github.com/clmrb/agent-perms/actions/workflows/ci.yml"><img src="https://github.com/clmrb/agent-perms/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <img src="https://img.shields.io/node/v/@clmrb/agent-perms?logo=nodedotjs" alt="Node version">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/clmrb/agent-perms" alt="MIT license"></a>
+</p>
+
+<p align="center">
   <img src="docs/banner.svg" alt="One file to govern them all: permissions.toml generates the Claude Code and Mistral Vibe configs." width="880">
 </p>
 
@@ -10,6 +20,40 @@ many harnesses, zero drift.
 <p align="center">
   <img src="docs/demo.svg" alt="Demo: after adding pnpm test to permissions.toml, check reports .vibe/config.toml as stale, regen rewrites its allowlist, check reports it in sync." width="960">
 </p>
+
+## Install
+
+Pick one; every channel ships the same zero-dependency CLI (Node 22+, Deno or Bun).
+
+**Try it now**, nothing installed:
+
+```sh
+npx @clmrb/agent-perms check
+```
+
+`pnpm dlx @clmrb/agent-perms check` and `bunx @clmrb/agent-perms check` work too.
+
+**In a project**, pinned so CI and teammates run the same version:
+
+```sh
+pnpm add -D --save-exact @clmrb/agent-perms   # or npm install -D / bun add -d
+pnpm exec agent-perms check
+```
+
+**On your machine**, as a global `agent-perms` command (one ~17 KB file, checksum-verified,
+installed to `~/.local/bin`):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/clmrb/agent-perms/main/install.sh | sh
+```
+
+**With Deno**, from JSR:
+
+```sh
+deno run --allow-read --allow-write jsr:@clmrb/agent-perms/cli check
+```
+
+More options (pinning, verifying a download, vendoring the sources): [install details](#install-details).
 
 ## The problem
 
@@ -50,7 +94,8 @@ directory). Target paths are relative to the config file.
 
 ## Example
 
-`permissions.example.toml` ships a neutral starting point:
+A neutral starting point ([`permissions.example.toml`](permissions.example.toml)), saved as
+`permissions.toml` at the root of your project:
 
 ```toml
 [bash]
@@ -72,56 +117,32 @@ autonomous = true
 Then:
 
 ```console
-$ cp permissions.example.toml permissions.toml
-$ node src/cli.ts regen
+$ agent-perms regen
 regenerated: .vibe/config.toml
 regenerated: .vibe/agents/autonomous.toml
-$ node src/cli.ts check
+$ agent-perms check
 Generated blocks in sync with permissions.toml
 ```
 
-## Install
+## Install details
 
-Try it without installing anything (Node 22+):
-
-```sh
-npx @clmrb/agent-perms check        # or: pnpm dlx @clmrb/agent-perms check
-```
-
-As a dev dependency, so CI and teammates run the same version:
-
-```sh
-pnpm add -D --save-exact @clmrb/agent-perms   # or: npm install -D --save-exact @clmrb/agent-perms
-pnpm exec agent-perms check
-```
-
-As a command on your machine, outside any JavaScript project: one self-contained file
-(~17 KB) run by your Node 22+, verified against the release checksums and installed to
-`~/.local/bin` (`AGENT_PERMS_INSTALL_DIR` changes it, `AGENT_PERMS_VERSION=v0.1.2` pins it):
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/clmrb/agent-perms/main/install.sh | sh
-```
-
-Or download `agent-perms.mjs` from a [release](https://github.com/clmrb/agent-perms/releases)
-and run `node agent-perms.mjs check`; `gh attestation verify agent-perms.mjs --repo clmrb/agent-perms`
-checks it was built by this repository's `Release` workflow.
-
-With Deno, from JSR (TypeScript sources): `deno run --allow-read --allow-write jsr:@clmrb/agent-perms/cli check`,
-or `pnpm add -D jsr:@clmrb/agent-perms` (pnpm 10.9+). The npm package is the one that
-provides the `agent-perms` command.
-
-Every release is published to npm, JSR and GitHub releases from this repository's `Release`
-workflow, without any stored token (OIDC trusted publishing), with a provenance attestation:
-`npm audit signatures` checks the npm one; JSR shows it on the package page.
-
-Without npm: vendor the `src/` directory into your repository, or clone this repository
-and call `node /path/to/agent-perms/src/cli.ts` (Node 23.6+ runs the TypeScript as is;
-Node 22 needs `NODE_OPTIONS=--experimental-strip-types`). Node does not strip types
-under `node_modules`, which is why the npm package ships compiled JavaScript.
-
-Development: `node --test src/*.test.ts` needs nothing; the typecheck and the build need
-the dev dependencies: `pnpm install`, then `pnpm run typecheck` and `pnpm run build`.
+- `install.sh`: `AGENT_PERMS_INSTALL_DIR` changes the destination, `AGENT_PERMS_VERSION=v0.1.3`
+  pins a release. It refuses a file that does not match the release `SHA256SUMS`.
+- Manual download: take `agent-perms.mjs` from a [release](https://github.com/clmrb/agent-perms/releases)
+  and run `node agent-perms.mjs check`; `gh attestation verify agent-perms.mjs --repo clmrb/agent-perms`
+  checks it was built by this repository's `Release` workflow.
+- JSR from Node: `pnpm add -D jsr:@clmrb/agent-perms` (pnpm 10.9+) gives the TypeScript API;
+  the npm package is the one that provides the `agent-perms` command. Deno skips versions
+  published less than 24 hours ago by default (`minimumDependencyAge`).
+- Provenance: every release is published to npm, JSR and GitHub releases by this repository's
+  `Release` workflow, without any stored token (OIDC trusted publishing), with a provenance
+  attestation: `npm audit signatures` checks the npm one; JSR shows it on the package page.
+- Without a registry: vendor the `src/` directory into your repository, or clone this repository
+  and call `node /path/to/agent-perms/src/cli.ts` (Node 23.6+ runs the TypeScript as is;
+  Node 22 needs `NODE_OPTIONS=--experimental-strip-types`). Node does not strip types
+  under `node_modules`, which is why the npm package ships compiled JavaScript.
+- Development: `node --test src/*.test.ts` needs nothing; the typecheck and the build need
+  the dev dependencies: `pnpm install`, then `pnpm run typecheck` and `pnpm run build`.
 
 ## CI
 
