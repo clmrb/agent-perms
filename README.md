@@ -1,6 +1,11 @@
 # agent-perms
 
-One canonical permissions file for AI coding agents, many harnesses, zero drift.
+<p align="center">
+  <img src="docs/banner.svg" alt="One file to govern them all: permissions.toml generates the Claude Code and Mistral Vibe configs." width="880">
+</p>
+
+**One file to govern them all.** One canonical permissions file for AI coding agents,
+many harnesses, zero drift.
 
 ## The problem
 
