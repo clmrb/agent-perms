@@ -25,6 +25,9 @@ jobs:
         run: |
           corepack enable
           pnpm install --frozen-lockfile
+      # biome ci: lint + format check, read-only, with GitHub annotations.
+      - name: Lint and format check (Biome)
+        run: pnpm exec biome ci
       - name: Typecheck
         run: pnpm run typecheck
       - name: Build and smoke-test the packed package (runs from node_modules)

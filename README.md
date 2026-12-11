@@ -141,8 +141,9 @@ Generated blocks in sync with permissions.toml
   and call `node /path/to/agent-perms/src/cli.ts` (Node 23.6+ runs the TypeScript as is;
   Node 22 needs `NODE_OPTIONS=--experimental-strip-types`). Node does not strip types
   under `node_modules`, which is why the npm package ships compiled JavaScript.
-- Development: `node --test src/*.test.ts` needs nothing; the typecheck and the build need
-  the dev dependencies: `pnpm install`, then `pnpm run typecheck` and `pnpm run build`.
+- Development: `node --test src/*.test.ts` needs nothing; the lint, the typecheck and the build
+  need the dev dependencies: `pnpm install`, then `pnpm run lint` (Biome: lint and format
+  check, `pnpm run lint:fix` applies the fixes), `pnpm run typecheck` and `pnpm run build`.
 
 ## CI
 
