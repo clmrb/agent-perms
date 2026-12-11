@@ -66,6 +66,13 @@ jobs:
       - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: 2.9.8
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: Install dev dependencies (Deno type-checks against @types/node)
+        run: |
+          corepack enable
+          pnpm install --frozen-lockfile
       # JSR publishes the TypeScript sources (jsr.json) and transpiles them for
       # its npm compatibility layer; provenance is generated from the OIDC token.
       - name: Publish to JSR (OIDC, with provenance)
