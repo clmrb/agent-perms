@@ -24,14 +24,26 @@ test("lists both Bash forms per allowed command, denies with Bash(cmd:*)", () =>
     "Bash(ls:*)",
     "Bash(git status)",
     "Bash(git status:*)",
-    "Read(/opt/reference/**)",
+    "Read(//opt/reference/**)",
   ]);
   assert.deepEqual(fragment.permissions.deny, ["Bash(tmux:*)"]);
 });
 
-test("read grants normalize relative paths to an absolute glob", () => {
-  assert.equal(claudeReadGrant("/opt/reference"), "Read(/opt/reference/**)");
-  assert.equal(claudeReadGrant("opt/reference"), "Read(/opt/reference/**)");
+test("read grants follow Claude Code path rules", () => {
+  // "//" marks an absolute path; a single "/" would be relative to the settings file.
+  assert.equal(claudeReadGrant("/opt/reference"), "Read(//opt/reference/**)");
+  assert.equal(claudeReadGrant("/opt/reference/"), "Read(//opt/reference/**)");
+  assert.equal(claudeReadGrant("~/notes"), "Read(~/notes/**)");
+  assert.equal(claudeReadGrant("./docs"), "Read(./docs/**)");
+  assert.equal(claudeReadGrant("docs"), "Read(./docs/**)");
+});
+
+test("duplicate commands are listed once", () => {
+  const fragment = JSON.parse(
+    claudeFragment(makeConfig({ allow: ["ls", "ls"], deny: ["tmux", "tmux"] })),
+  );
+  assert.deepEqual(fragment.permissions.allow.filter((r: string) => r === "Bash(ls)"), ["Bash(ls)"]);
+  assert.deepEqual(fragment.permissions.deny, ["Bash(tmux:*)"]);
 });
 
 test("deny only lists [bash] deny, never the autonomous denies", () => {

@@ -34,6 +34,11 @@ test("autonomous variant appends the [autonomous] denies after the base denies",
   assert.ok(block.includes(`denylist = ["tmux", "git push", "git merge"]`));
 });
 
+test("a command denied in both lists appears once in the autonomous denylist", () => {
+  const config = makeConfig({ deny: ["sudo", "tmux"], autonomousDeny: ["git push", "sudo"] });
+  assert.deepEqual(vibeDeny(config, true), ["sudo", "tmux", "git push"]);
+});
+
 test("block is valid TOML for the generated tools tables", () => {
   const block = vibeBlock(makeConfig(), true);
   const data = parseToml(block);
