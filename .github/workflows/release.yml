@@ -46,7 +46,7 @@ jobs:
         run: |
           corepack enable
           pnpm install --frozen-lockfile
-          node --test src/*.test.ts
+          pnpm test
           pnpm run typecheck
           pnpm run build
       # Skipped when the version is already on npm (first version bootstrapped by
