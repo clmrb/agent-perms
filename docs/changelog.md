@@ -1,5 +1,7 @@
 # Changelog
 
+- 0.1.6: same code as 0.1.5; shorter README with the detail moved to `docs/`,
+  regenerated banner, demo and mark.
 - 0.1.5: same code as 0.1.4, republished because the JSR 0.1.4 lost its
   provenance to a transparency log error; the JSR release step now detects that
   case and retries before the upload.
