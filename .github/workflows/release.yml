@@ -46,7 +46,7 @@ jobs:
         run: |
           corepack enable
           pnpm install --frozen-lockfile
-          node --test src/*.test.ts
+          pnpm test
           pnpm run typecheck
           pnpm run build
       # Skipped when the version is already on npm (first version bootstrapped by
@@ -168,7 +168,7 @@ jobs:
           bundle="$PWD/out/agent-perms.mjs"
           cd "$RUNNER_TEMP"
           cp "$GITHUB_WORKSPACE/permissions.example.toml" permissions.toml
-          sed -i '/^\[\[target\]\]/,$d' permissions.toml
+          sed -i '/^\[\[\[target\]\]\]/,$d' permissions.toml
           node "$bundle" --help > /dev/null
           node "$bundle" claude > /dev/null
           node "$bundle" check
