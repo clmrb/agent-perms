@@ -6,7 +6,10 @@ agents, many harnesses, zero drift.
 <p align="center">
   <a href="https://www.npmjs.com/package/@clmrb/agent-perms"><img src="https://img.shields.io/npm/v/@clmrb/agent-perms?logo=npm&label=npm" alt="npm version"></a>
   <a href="https://jsr.io/@clmrb/agent-perms"><img src="https://jsr.io/badges/@clmrb/agent-perms" alt="JSR version"></a>
+  <a href="https://jsr.io/@clmrb/agent-perms/score"><img src="https://jsr.io/badges/@clmrb/agent-perms/score" alt="JSR score"></a>
+  <a href="https://github.com/clmrb/agent-perms/releases/latest"><img src="https://img.shields.io/github/v/release/clmrb/agent-perms?logo=github&label=release" alt="GitHub release"></a>
   <a href="https://github.com/clmrb/agent-perms/actions/workflows/ci.yml"><img src="https://github.com/clmrb/agent-perms/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <img src="https://img.shields.io/node/v/@clmrb/agent-perms?logo=nodedotjs" alt="Node version">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/clmrb/agent-perms" alt="MIT license"></a>
 </p>
 
