@@ -3,7 +3,16 @@
  * generates the permission configs of several AI coding agent harnesses
  * (Claude Code, Mistral Vibe) and checks they stay in sync.
  *
- * @example Check every target declared in permissions.toml
+ * @example Load a policy and format or verify targets
+ * ```ts
+ * import { AgentPerms } from "@clmrb/agent-perms";
+ *
+ * const perms = AgentPerms.fromFile("permissions.toml");
+ * console.log(perms.format("claude"));
+ * console.log(perms.check().stale);
+ * ```
+ *
+ * @example Run the CLI entry point programmatically
  * ```ts
  * import { main } from "@clmrb/agent-perms";
  *
@@ -12,28 +21,51 @@
  *
  * @module
  */
-import { claudeFragment } from "./claude.ts";
-import { type Config, ConfigError, loadConfig } from "./config.ts";
-import { checkTargets, regenTargets } from "./targets.ts";
-import { vibeBlock } from "./vibe.ts";
+import { AgentPerms } from "./agent-perms.ts";
+import { ConfigError } from "./config.ts";
+
+export { AgentPerms } from "./agent-perms.ts";
+export { claudeFragment, claudeReadGrant } from "./claude.ts";
+export {
+  type Config,
+  ConfigError,
+  loadConfig,
+  type ParseConfigOptions,
+  type PermissionsPolicy,
+  parseConfig,
+  type Target,
+} from "./config.ts";
+export {
+  ClaudeFormatter,
+  FORMATTERS,
+  type FormatOptions,
+  type FormatterName,
+  type TargetFormatter,
+  VibeFormatter,
+} from "./formatters.ts";
+export { type CheckResult, checkTargets, regenTargets, replaceBlock } from "./targets.ts";
+export { MARK_BEGIN, MARK_END, vibeBlock, vibeDeny, vibeReadGrant } from "./vibe.ts";
 
 const USAGE = `agent-perms: generate harness permission configs from one canonical file.
 
 Usage:
   agent-perms --help                       print this help
-  agent-perms [--config FILE] claude       print the "permissions" JSON fragment for a Claude Code
+  agent-perms [--config FILE] [--root DIR] claude
+                                           print the "permissions" JSON fragment for a Claude Code
                                            settings file (Bash(cmd), Bash(cmd:*), Read grants)
-  agent-perms [--config FILE] vibe [--autonomous]
+  agent-perms [--config FILE] [--root DIR] vibe [--autonomous]
                                            print the [tools.bash] TOML block for a Mistral Vibe
                                            config (--autonomous adds the [autonomous] deny list)
-  agent-perms [--config FILE] regen        rewrite the generated block in every target declared
+  agent-perms [--config FILE] [--root DIR] regen
+                                           rewrite the generated block in every target declared
                                            in the config
-  agent-perms [--config FILE] check        verify every target is in sync with the config;
+  agent-perms [--config FILE] [--root DIR] check
+                                           verify every target is in sync with the config;
                                            exit 1 when a target is stale
 
 The config defaults to permissions.toml in the current directory. Targets are
-declared in the config as [[target]] tables: path (relative to the config file)
-and autonomous (boolean).`;
+declared in the config as [[target]] tables: path (relative to --root when set,
+otherwise relative to the config file) and autonomous (boolean).`;
 
 /**
  * Runs one agent-perms command, exactly as the `agent-perms` CLI does, and
@@ -41,7 +73,9 @@ and autonomous (boolean).`;
  *
  * Commands: `claude`, `vibe [--autonomous]`, `regen`, `check`; `--config FILE`
  * selects the canonical file (default `permissions.toml` in the current
- * directory), `--help` prints the usage. Output goes to stdout, errors to stderr.
+ * directory), `--root DIR` overrides the base directory for resolving
+ * `[[target]]` paths, and `--help` prints the usage. Output goes to stdout,
+ * errors to stderr.
  *
  * @param argv Command-line arguments, without the runtime and script paths.
  * @returns 0 on success (and for `--help`), 1 when `check` finds a stale
@@ -53,6 +87,7 @@ export function main(argv: string[]): number {
     return 0;
   }
   let configPath = "permissions.toml";
+  let rootDir: string | undefined;
   const args: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -63,6 +98,16 @@ export function main(argv: string[]): number {
         return 2;
       }
       configPath = next;
+      i++;
+      continue;
+    }
+    if (arg === "--root") {
+      const next = argv[i + 1];
+      if (next === undefined) {
+        console.error(USAGE);
+        return 2;
+      }
+      rootDir = next;
       i++;
       continue;
     }
@@ -82,9 +127,9 @@ export function main(argv: string[]): number {
     console.error(USAGE);
     return 2;
   }
-  let config: Config;
+  let perms: AgentPerms;
   try {
-    config = loadConfig(configPath);
+    perms = AgentPerms.fromFile(configPath, rootDir);
   } catch (error) {
     if (error instanceof ConfigError) {
       console.error(error.message);
@@ -93,21 +138,21 @@ export function main(argv: string[]): number {
     throw error;
   }
   if (command === "claude") {
-    process.stdout.write(claudeFragment(config));
+    process.stdout.write(perms.format("claude"));
     return 0;
   }
   if (command === "vibe") {
     const autonomous = args.includes("--autonomous");
-    process.stdout.write(vibeBlock(config, autonomous));
+    process.stdout.write(perms.format("vibe", { autonomous }));
     return 0;
   }
   if (command === "regen") {
-    for (const path of regenTargets(config)) {
+    for (const path of perms.regen()) {
       console.log(`regenerated: ${path}`);
     }
     return 0;
   }
-  const { stale } = checkTargets(config);
+  const { stale } = perms.check();
   if (stale.length > 0) {
     console.log(`Stale generated blocks (edit ${configPath}, then \`agent-perms regen\`):`);
     for (const path of stale) {

@@ -23,6 +23,12 @@
   "bin": {
     "agent-perms": "dist/cli.js"
   },
+  "exports": {
+    ".": {
+      "types": "./dist/main.d.ts",
+      "default": "./dist/main.js"
+    }
+  },
   "files": [
     "dist/",
     "README.md",

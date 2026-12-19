@@ -6,7 +6,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import type { Config } from "./config.ts";
+import type { Config, PermissionsPolicy } from "./config.ts";
 import { parseToml, TomlError, type TomlTable } from "./toml.ts";
 import { MARK_BEGIN, MARK_END, vibeBlock, vibeDeny, vibeReadGrant } from "./vibe.ts";
 
@@ -14,7 +14,13 @@ function escapeRegex(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Replace the generated block between markers, or append the block when absent. */
+/**
+ * Replaces the generated block between markers, or appends the block when absent.
+ *
+ * @param text Existing file contents.
+ * @param block Newly generated marker-delimited block.
+ * @returns Updated file contents.
+ */
 export function replaceBlock(text: string, block: string): string {
   const pattern = new RegExp(
     `${escapeRegex(`# ${MARK_BEGIN}`)}.*\\n(?:.*\\n)*?${escapeRegex(`# ${MARK_END}`)}\\n?`,
@@ -31,7 +37,7 @@ function sortedUnique(values: string[]): string[] {
   return [...new Set(values)].sort();
 }
 
-function expectedTools(config: Config, autonomous: boolean): Record<string, unknown> {
+function expectedTools(config: PermissionsPolicy, autonomous: boolean): Record<string, unknown> {
   const expected: Record<string, unknown> = {
     permission: "ask",
     allowlist: sortedUnique(config.allow),
@@ -86,33 +92,74 @@ function stringList(table: TomlTable, key: string): unknown {
   return sortedUnique(value as string[]);
 }
 
+/** Result of checking all declared targets against a canonical configuration. */
 export interface CheckResult {
-  /** Target paths (as declared) out of sync, unparsable or missing. */
+  /** Target paths (as declared) out of sync, unparsable, or missing. */
   stale: string[];
 }
 
+/**
+ * Verifies semantically whether a single Mistral Vibe target file matches the policy.
+ *
+ * @param filePath Absolute or relative path to the target TOML file.
+ * @param config Canonical permissions policy.
+ * @param autonomous Whether `[autonomous] deny` applies to this target.
+ * @returns `true` when the target is in sync, `false` when stale, missing, or unparsable.
+ */
+export function checkVibeTarget(
+  filePath: string,
+  config: PermissionsPolicy,
+  autonomous: boolean,
+): boolean {
+  const actual = actualTools(filePath, config.readTools);
+  if (actual === null) return false;
+  return JSON.stringify(actual) === JSON.stringify(expectedTools(config, autonomous));
+}
+
+/**
+ * Rewrites the generated block in a single Mistral Vibe target file, creating parent
+ * directories as needed and preserving surrounding user content.
+ *
+ * @param filePath Absolute or relative path to the target TOML file.
+ * @param config Canonical permissions policy.
+ * @param autonomous Whether `[autonomous] deny` applies to this target.
+ */
+export function regenVibeTarget(
+  filePath: string,
+  config: PermissionsPolicy,
+  autonomous: boolean,
+): void {
+  mkdirSync(dirname(filePath), { recursive: true });
+  const text = existsSync(filePath) ? readFileSync(filePath, "utf8") : "";
+  writeFileSync(filePath, replaceBlock(text, vibeBlock(config, autonomous)));
+}
+
+/**
+ * Verifies semantically that every target declared in `config` matches the policy.
+ *
+ * @param config Loaded canonical configuration.
+ * @returns Check result containing any stale target paths.
+ */
 export function checkTargets(config: Config): CheckResult {
   const stale: string[] = [];
   for (const target of config.targets) {
-    const actual = actualTools(resolve(config.baseDir, target.path), config.readTools);
-    if (
-      actual === null ||
-      JSON.stringify(actual) !== JSON.stringify(expectedTools(config, target.autonomous))
-    ) {
+    if (!checkVibeTarget(resolve(config.baseDir, target.path), config, target.autonomous)) {
       stale.push(target.path);
     }
   }
   return { stale };
 }
 
-/** Rewrite the generated block of every target; returns the regenerated paths. */
+/**
+ * Rewrites the generated block of every target declared in `config`.
+ *
+ * @param config Loaded canonical configuration.
+ * @returns Target paths (as declared) that were regenerated.
+ */
 export function regenTargets(config: Config): string[] {
   const regenerated: string[] = [];
   for (const target of config.targets) {
-    const absolute = resolve(config.baseDir, target.path);
-    mkdirSync(dirname(absolute), { recursive: true });
-    const text = existsSync(absolute) ? readFileSync(absolute, "utf8") : "";
-    writeFileSync(absolute, replaceBlock(text, vibeBlock(config, target.autonomous)));
+    regenVibeTarget(resolve(config.baseDir, target.path), config, target.autonomous);
     regenerated.push(target.path);
   }
   return regenerated;
