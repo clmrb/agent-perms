@@ -5,7 +5,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/clmrb/agent-perms/main/install.sh | sh
 #
 # Environment:
-#   AGENT_PERMS_VERSION      release tag to install (default: the latest release), e.g. v0.1.2
+#   AGENT_PERMS_VERSION      release tag to install (default: the latest release), e.g. vX.Y.Z
 #   AGENT_PERMS_INSTALL_DIR  destination directory (default: ~/.local/bin)
 #
 # The file is checked against the release SHA256SUMS before anything is installed.
