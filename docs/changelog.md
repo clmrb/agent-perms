@@ -1,5 +1,7 @@
 # Changelog
 
+- 0.1.7: same code as 0.1.6; banner, demo and mark follow the light/dark theme
+  on npm and JSR.
 - 0.1.6: same code as 0.1.5; shorter README with the detail moved to `docs/`,
   regenerated banner, demo and mark.
 - 0.1.5: same code as 0.1.4, republished because the JSR 0.1.4 lost its
@@ -18,5 +20,3 @@
   `/` is relative to the settings file in Claude Code); `--help` exits 0;
   duplicate commands are listed once.
 - 0.1.0: first public version.
-- 0.1.7: same code as 0.1.6; banner, demo and mark follow the light/dark theme
-  on npm and JSR.
