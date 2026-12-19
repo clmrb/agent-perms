@@ -65,3 +65,16 @@ run `regen`.
   lists, the harness enforces them.
 - Claude Code settings files are applied by hand: the agent never edits its
   own permission file.
+
+## Development
+
+`node --test src/*.test.ts` needs nothing. The lint, the typecheck and the
+build need the dev dependencies (`pnpm install`):
+
+```sh
+pnpm run lint        # Biome: lint and format check
+pnpm run lint:fix    # apply the fixes
+pnpm run typecheck
+pnpm run build
+```
+
