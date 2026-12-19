@@ -1,6 +1,6 @@
 {
   "name": "@clmrb/agent-perms",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "One canonical permissions file for AI coding agents, many harnesses, zero drift.",
   "type": "module",
   "license": "MIT",
