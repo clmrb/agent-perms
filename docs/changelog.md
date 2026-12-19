@@ -18,3 +18,5 @@
   `/` is relative to the settings file in Claude Code); `--help` exits 0;
   duplicate commands are listed once.
 - 0.1.0: first public version.
+- 0.1.7: same code as 0.1.6; banner, demo and mark follow the light/dark theme
+  on npm and JSR.

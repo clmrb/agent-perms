@@ -29,7 +29,7 @@ curl -fsSL https://raw.githubusercontent.com/clmrb/agent-perms/main/install.sh |
 ```
 
 - `AGENT_PERMS_INSTALL_DIR` changes the destination.
-- `AGENT_PERMS_VERSION=v0.1.6` pins a release.
+- `AGENT_PERMS_VERSION=v0.1.7` pins a release.
 - The script refuses a file that does not match the release `SHA256SUMS`.
 
 ## Manual download
