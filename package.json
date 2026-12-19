@@ -31,6 +31,8 @@
   },
   "files": [
     "dist/",
+    "permissions.example.toml",
+    "llms.txt",
     "README.md",
     "LICENSE"
   ],
