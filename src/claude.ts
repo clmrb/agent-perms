@@ -7,12 +7,24 @@
  * JSON.stringify quoting is valid TOML basic-string quoting, so `quote` is
  * shared with the Vibe generator.
  */
-import type { Config } from "./config.ts";
+import type { PermissionsPolicy } from "./config.ts";
 
+/**
+ * Encodes a string as a JSON / TOML basic string literal.
+ *
+ * @param value Raw string value.
+ * @returns Quoted string literal.
+ */
 export function quote(value: string): string {
   return JSON.stringify(value);
 }
 
+/**
+ * Formats a directory path as a Claude Code recursive `Read(...)` grant rule.
+ *
+ * @param path Directory path to grant read access to.
+ * @returns Claude Code `Read(...)` permission entry.
+ */
 export function claudeReadGrant(path: string): string {
   const trimmed = path.length > 1 ? path.replace(/\/+$/, "") : path;
   let rule: string;
@@ -26,12 +38,23 @@ export function claudeReadGrant(path: string): string {
   return `Read(${rule}/**)`;
 }
 
-/** Keeps the first occurrence of each value, in order. */
+/**
+ * Keeps the first occurrence of each value, preserving order.
+ *
+ * @param values Input string array.
+ * @returns Deduplicated string array.
+ */
 export function unique(values: string[]): string[] {
   return [...new Set(values)];
 }
 
-export function claudeFragment(config: Config): string {
+/**
+ * Renders the `"permissions"` JSON fragment for a Claude Code settings file.
+ *
+ * @param config Canonical permissions policy.
+ * @returns Pretty-printed JSON fragment ending with a trailing newline.
+ */
+export function claudeFragment(config: PermissionsPolicy): string {
   const allow: string[] = [];
   for (const command of config.allow) {
     allow.push(`Bash(${command})`, `Bash(${command}:*)`);

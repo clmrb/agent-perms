@@ -84,7 +84,7 @@ test("check passes after regen, fails on a stale, missing or unparsable target",
 
 test("replaceBlock replaces only the marked block and appends when absent", () => {
   const config = { block: `# ${MARK_BEGIN} vibe\n[tools.bash]\n# ${MARK_END}\n` };
-  const fresh = vibeBlock({ ...loadConfigFixture(), allow: ["new"], targets: [] }, false);
+  const fresh = vibeBlock({ ...loadConfigFixture(), allow: ["new"] }, false);
   const replaced = replaceBlock(`before\n\n${config.block}\nafter\n`, fresh);
   assert.ok(replaced.startsWith("before\n\n"));
   assert.ok(replaced.endsWith("after\n"));

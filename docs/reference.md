@@ -3,7 +3,8 @@
 ## The canonical file
 
 One source of truth, `permissions.toml` (override with `--config FILE`; target
-paths are relative to the config file):
+paths are relative to `--root DIR` when given, otherwise relative to the config
+file):
 
 - `[bash] allow` / `deny`: command prefixes. Allowing `"git status"` allows
   `git status` and anything that starts with it.
