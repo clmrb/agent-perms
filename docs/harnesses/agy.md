@@ -83,6 +83,22 @@ Precedence rule: **Deny > Ask > Allow**. For example, if `command(*)` is in the 
 
 The CLI validates keys supplied with `--settings` against the `settings.json` schema. Values are validated for the current session only and are never saved back to disk ([settings](https://antigravity.google/docs/cli/settings)).
 
+Checked on `agy` 1.5.13 (2026-12-20) with a bogus setting, no network and no model:
+
+- an unknown top-level key (`{"nope":1}`) fails at once: `Error: --settings: unknown setting "nope"`, exit 1;
+- a wrong type on a known key (`{"permissions":"x"}`, `{"permissions":{"allow":[1]}}`) fails the same way;
+- an unknown key nested in `permissions` (`{"permissions":{"bogus":[]}}`) is **accepted**: validation does not reach inside `permissions`, so agent-perms must not rely on it to catch typos;
+- a valid `permissions` object gets past validation, then waits for a login (`Authentication required`). A load check in CI therefore detects rejected files, not a successful load, unless the runner is logged in;
+- `--settings` also accepts a file path (`agy --settings FILE`), checked with an unknown key.
+
+### Where the rules are read (verified 2026-12-20)
+
+With a scratch `HOME` (never the real one), agy 1.5.13 reads:
+
+- `~/.gemini/antigravity-cli/settings.json`, key `permissions`: **read**, both `allow` and `deny` appear in the session settings. This is the global file to use.
+- `~/.gemini/config/config.json`, `userSettings.globalPermissionGrants`: loaded as "stored shared config" (the store the "always allow" choice writes to), but it does not show in the printed session permissions. Whether those stored grants still apply in a real run is **not verified**: it needs a session that asks for a tool, which needs a model. agent-perms never writes this file.
+- With `--settings` carrying `permissions.allow`, the session `allow` **replaces** the stored `allow` list for the session (the real config held 20 stored grants; the session log showed 1). `deny` replacement was not observed either way.
+
 ### Not expressible from permissions.toml
 
 The `@clmrb/agent-perms` package generates configs from a `permissions.toml` file with:
@@ -95,6 +111,10 @@ Comparison with Antigravity CLI permissions:
 - **(a) Lists of command prefixes**:
   **Expressed natively** via `command(prefix)` in `allow`/`deny`/`ask` arrays ([permissions](https://antigravity.google/docs/cli/permissions)).
 - **(b) Additional denials for autonomous sessions**:
-  **Not expressible natively**. Antigravity CLI uses execution modes (`--mode accept-edits|auto|plan`) and `toolPermission` (e.g., `strict`, `always-proceed`, `proceed-in-sandbox`) to control behavior, but these are global or per-session settings, not scoped to autonomous sessions. Deny rules apply in every mode ([permissions](https://antigravity.google/docs/cli/permissions), [settings](https://antigravity.google/docs/cli/settings)).
+  **Not expressible natively, handled by a second session file**: `agy --settings` takes a file for one session, so agent-perms generates an autonomous settings file (deny = `[bash] deny` + `[autonomous] deny`) that only an autonomous launcher passes. Antigravity CLI uses execution modes (`--mode accept-edits|auto|plan`) and `toolPermission` (e.g., `strict`, `always-proceed`, `proceed-in-sandbox`) to control behavior, but these are global or per-session settings, not scoped to autonomous sessions. Deny rules apply in every mode ([permissions](https://antigravity.google/docs/cli/permissions), [settings](https://antigravity.google/docs/cli/settings)).
 - **(c) Allowed read paths**:
   **Expressed natively** via `read_file(/path)` or `read_file(dir)` in `allow`/`deny`/`ask` arrays ([permissions](https://antigravity.google/docs/cli/permissions)).
+
+### Refused rules (agent-perms `agy`)
+
+agent-perms refuses, with a ConfigError (exit 2), rather than widen a rule: a `regex:` prefix (agy would read it as a regular expression), a prefix with `*`, parentheses, blanks around it or empty, a relative or wildcard read path, and read paths with a read tool other than `read_file`.

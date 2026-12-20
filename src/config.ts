@@ -15,6 +15,8 @@ export interface Target {
   path: string;
   /** Whether `vibe --autonomous` denies (`[autonomous] deny`) apply to this target. */
   autonomous: boolean;
+  /** Harness whose file format the target uses: `"vibe"` (TOML block) or `"agy"` (JSON settings). */
+  harness: "vibe" | "agy";
 }
 
 /**
@@ -146,7 +148,13 @@ export function parseConfig(tomlSource: string, options?: ParseConfigOptions): C
       if (autonomous !== undefined && typeof autonomous !== "boolean") {
         throw new ConfigError(`${label}: target "${targetPath}": "autonomous" must be a boolean`);
       }
-      targets.push({ path: targetPath, autonomous: autonomous === true });
+      const harness = table["harness"] ?? "vibe";
+      if (harness !== "vibe" && harness !== "agy") {
+        throw new ConfigError(
+          `${label}: target "${targetPath}": "harness" must be "vibe" or "agy"`,
+        );
+      }
+      targets.push({ path: targetPath, autonomous: autonomous === true, harness });
     }
   }
 

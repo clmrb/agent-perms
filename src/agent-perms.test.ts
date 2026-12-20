@@ -61,8 +61,8 @@ test("AgentPerms.parse parses TOML purely in memory with defaults and options", 
   assert.deepEqual(perms.readTools, ["read_file"]);
   assert.deepEqual(perms.readPaths, ["/opt/reference", "docs"]);
   assert.deepEqual(perms.targets, [
-    { path: ".vibe/config.toml", autonomous: false },
-    { path: ".vibe/agents/autonomous.toml", autonomous: true },
+    { path: ".vibe/config.toml", autonomous: false, harness: "vibe" },
+    { path: ".vibe/agents/autonomous.toml", autonomous: true, harness: "vibe" },
   ]);
 
   const withPath = AgentPerms.parse(SAMPLE_TOML, { path: "/tmp/conf/permissions.toml" });

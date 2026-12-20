@@ -99,7 +99,7 @@ export class AgentPerms implements Config {
   /**
    * Renders this permissions policy for a built-in harness or custom {@link TargetFormatter}.
    *
-   * @param target Built-in formatter name (`"claude"` or `"vibe"`) or a custom formatter instance.
+   * @param target Built-in formatter name (`"claude"`, `"vibe"` or `"agy"`) or a custom formatter instance.
    * @param options Formatting options (such as `{ autonomous: true }`).
    * @returns Formatted harness permission configuration.
    */

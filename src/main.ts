@@ -25,6 +25,16 @@ import { AgentPerms } from "./agent-perms.ts";
 import { ConfigError } from "./config.ts";
 
 export { AgentPerms } from "./agent-perms.ts";
+export {
+  type AgyPermissions,
+  agyCommandRule,
+  agyFragment,
+  agyPermissions,
+  agyReadGrant,
+  agySettings,
+  mergeAgySettings,
+  sameAgyPermissions,
+} from "./agy.ts";
 export { claudeFragment, claudeReadGrant } from "./claude.ts";
 export {
   type Config,
@@ -36,6 +46,7 @@ export {
   type Target,
 } from "./config.ts";
 export {
+  AgyFormatter,
   ClaudeFormatter,
   FORMATTERS,
   type FormatOptions,
@@ -56,6 +67,9 @@ Usage:
   agent-perms [--config FILE] [--root DIR] vibe [--autonomous]
                                            print the [tools.bash] TOML block for a Mistral Vibe
                                            config (--autonomous adds the [autonomous] deny list)
+  agent-perms [--config FILE] [--root DIR] agy [--autonomous]
+                                           print the permissions JSON object of an Antigravity CLI
+                                           settings file (--autonomous adds the [autonomous] denies)
   agent-perms [--config FILE] [--root DIR] regen
                                            rewrite the generated block in every target declared
                                            in the config
@@ -118,11 +132,15 @@ export function main(argv: string[]): number {
     console.error(USAGE);
     return 2;
   }
-  const knownFlags = command === "vibe" ? ["--autonomous"] : [];
+  const knownFlags = command === "vibe" || command === "agy" ? ["--autonomous"] : [];
   const unknown = args.slice(1).filter((arg) => arg.startsWith("-") && !knownFlags.includes(arg));
   if (
     unknown.length > 0 ||
-    (command !== "claude" && command !== "vibe" && command !== "regen" && command !== "check")
+    (command !== "claude" &&
+      command !== "vibe" &&
+      command !== "agy" &&
+      command !== "regen" &&
+      command !== "check")
   ) {
     console.error(USAGE);
     return 2;
@@ -136,6 +154,22 @@ export function main(argv: string[]): number {
       return 2;
     }
     throw error;
+  }
+  try {
+    return dispatch(perms, command, args, configPath);
+  } catch (error) {
+    if (error instanceof ConfigError) {
+      console.error(error.message);
+      return 2;
+    }
+    throw error;
+  }
+}
+
+function dispatch(perms: AgentPerms, command: string, args: string[], configPath: string): number {
+  if (command === "agy") {
+    process.stdout.write(perms.format("agy", { autonomous: args.includes("--autonomous") }));
+    return 0;
   }
   if (command === "claude") {
     process.stdout.write(perms.format("claude"));

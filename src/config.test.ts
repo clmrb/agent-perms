@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { ConfigError, loadConfig } from "./config.ts";
+import { ConfigError, loadConfig, parseConfig } from "./config.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -14,8 +14,8 @@ test("loads and validates the canonical config", () => {
   assert.deepEqual(config.readTools, ["read_file"]);
   assert.deepEqual(config.readPaths, ["/opt/reference"]);
   assert.deepEqual(config.targets, [
-    { path: ".vibe/config.toml", autonomous: false },
-    { path: ".vibe/agents/autonomous.toml", autonomous: true },
+    { path: ".vibe/config.toml", autonomous: false, harness: "vibe" },
+    { path: ".vibe/agents/autonomous.toml", autonomous: true, harness: "vibe" },
   ]);
 });
 
@@ -42,4 +42,41 @@ test("the shipped example config loads and validates", () => {
   for (const command of [...config.allow, ...config.deny, ...config.autonomousDeny]) {
     assert.equal(typeof command, "string");
   }
+});
+
+test("a target defaults to the vibe harness and accepts agy", () => {
+  const config = parseConfig(
+    `
+[bash]
+allow = ["ls"]
+
+[[target]]
+path = "a.toml"
+
+[[target]]
+path = ".agy/settings.json"
+harness = "agy"
+autonomous = true
+`,
+    { path: "permissions.toml" },
+  );
+  assert.deepEqual(config.targets, [
+    { path: "a.toml", autonomous: false, harness: "vibe" },
+    { path: ".agy/settings.json", autonomous: true, harness: "agy" },
+  ]);
+});
+
+test("rejects an unknown target harness", () => {
+  const source = `
+[bash]
+allow = ["ls"]
+
+[[target]]
+path = "x.json"
+harness = "codex"
+`;
+  assert.throws(
+    () => parseConfig(source, { path: "permissions.toml" }),
+    /"harness" must be "vibe" or "agy"/,
+  );
 });
