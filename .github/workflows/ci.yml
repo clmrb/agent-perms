@@ -62,6 +62,8 @@ jobs:
           pnpm install --frozen-lockfile
       - name: JSR dry run (slow types, published file list)
         run: deno publish --dry-run
+      - name: JSDoc on every public symbol (JSR score)
+        run: deno doc --lint src/main.ts src/cli.ts
       - name: Single-file bundle (the release asset) runs on Node
         run: |
           deno bundle --platform node -o "$RUNNER_TEMP/agent-perms.mjs" src/cli.ts
