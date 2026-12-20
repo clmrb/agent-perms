@@ -100,6 +100,7 @@ starting point.
 | --- | --- |
 | `claude` | Print the `permissions` JSON fragment for a Claude Code settings file. Apply it by hand — never let an agent edit its own permission file. |
 | `vibe [--autonomous]` | Print the `[tools.bash]` TOML block for a Mistral Vibe config. |
+| `agy [--autonomous]` | Print the `permissions` JSON object of an Antigravity CLI (`agy`) settings file. |
 | `regen` | Rewrite the generated block in every target, preserving the rest of each file. |
 | `check` | Verify semantically that every target matches; exit `1` when one is stale. |
 

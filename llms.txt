@@ -88,6 +88,7 @@ Validation rules:
 agent-perms --help
 agent-perms [--config FILE] [--root DIR] claude
 agent-perms [--config FILE] [--root DIR] vibe [--autonomous]
+agent-perms [--config FILE] [--root DIR] agy [--autonomous]
 agent-perms [--config FILE] [--root DIR] regen
 agent-perms [--config FILE] [--root DIR] check
 ```
@@ -95,7 +96,7 @@ agent-perms [--config FILE] [--root DIR] check
 Options:
 - `--config FILE`: path to canonical config (default: `permissions.toml` in cwd).
 - `--root DIR`: base directory for resolving relative `[[target]]` paths (default: directory of `--config`).
-- `--autonomous`: (for `vibe`) append `[autonomous] deny` to `[bash] deny`.
+- `--autonomous`: (for `vibe` and `agy`) append `[autonomous] deny` to `[bash] deny`.
 
 Exit codes:
 - `0`: success / all targets in sync.

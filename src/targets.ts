@@ -6,7 +6,8 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import type { Config, PermissionsPolicy } from "./config.ts";
+import { agyPermissions, mergeAgySettings, sameAgyPermissions } from "./agy.ts";
+import { type Config, ConfigError, type PermissionsPolicy, type Target } from "./config.ts";
 import { parseToml, TomlError, type TomlTable } from "./toml.ts";
 import { MARK_BEGIN, MARK_END, vibeBlock, vibeDeny, vibeReadGrant } from "./vibe.ts";
 
@@ -143,7 +144,7 @@ export function regenVibeTarget(
 export function checkTargets(config: Config): CheckResult {
   const stale: string[] = [];
   for (const target of config.targets) {
-    if (!checkVibeTarget(resolve(config.baseDir, target.path), config, target.autonomous)) {
+    if (!targetInSync(target, config)) {
       stale.push(target.path);
     }
   }
@@ -159,8 +160,87 @@ export function checkTargets(config: Config): CheckResult {
 export function regenTargets(config: Config): string[] {
   const regenerated: string[] = [];
   for (const target of config.targets) {
-    regenVibeTarget(resolve(config.baseDir, target.path), config, target.autonomous);
+    regenDeclaredTarget(target, config);
     regenerated.push(target.path);
   }
   return regenerated;
+}
+
+function isJsonObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Verifies semantically whether an agy settings file matches the policy: it must be a
+ * JSON object whose `permissions` key holds the expected rules (other keys are ignored).
+ *
+ * @param filePath Path to the agy settings file.
+ * @param config Canonical permissions policy.
+ * @param autonomous Whether the `[autonomous] deny` entries apply to this file.
+ * @returns `true` when in sync, `false` when stale, missing, or unparsable.
+ */
+export function checkAgyTarget(
+  filePath: string,
+  config: PermissionsPolicy,
+  autonomous: boolean,
+): boolean {
+  let data: unknown;
+  try {
+    data = JSON.parse(readFileSync(filePath, "utf8"));
+  } catch (error) {
+    if (error instanceof SyntaxError || (error as NodeJS.ErrnoException).code === "ENOENT") {
+      return false;
+    }
+    throw error;
+  }
+  if (!isJsonObject(data)) return false;
+  return sameAgyPermissions(data["permissions"], agyPermissions(config, autonomous));
+}
+
+/**
+ * Rewrites the `permissions` key of an agy settings file, creating the file when missing
+ * and keeping every other key. A file that is not a JSON object is refused, not overwritten.
+ *
+ * @param filePath Path to the agy settings file.
+ * @param config Canonical permissions policy.
+ * @param autonomous Whether the `[autonomous] deny` entries apply to this file.
+ * @throws ConfigError when the existing file is not a JSON object, or the config cannot be expressed.
+ */
+export function regenAgyTarget(
+  filePath: string,
+  config: PermissionsPolicy,
+  autonomous: boolean,
+): void {
+  let existing: Record<string, unknown> = {};
+  if (existsSync(filePath)) {
+    let data: unknown;
+    try {
+      data = JSON.parse(readFileSync(filePath, "utf8"));
+    } catch {
+      throw new ConfigError(`${filePath}: not valid JSON, refusing to overwrite it`);
+    }
+    if (!isJsonObject(data)) {
+      throw new ConfigError(`${filePath}: not a JSON object, refusing to overwrite it`);
+    }
+    existing = data;
+  }
+  const text = mergeAgySettings(existing, config, autonomous);
+  mkdirSync(dirname(filePath), { recursive: true });
+  writeFileSync(filePath, text);
+}
+
+// Dispatches a declared target to the formatter of its harness.
+function targetInSync(target: Target, config: Config): boolean {
+  const path = resolve(config.baseDir, target.path);
+  if (target.harness === "agy") return checkAgyTarget(path, config, target.autonomous);
+  return checkVibeTarget(path, config, target.autonomous);
+}
+
+function regenDeclaredTarget(target: Target, config: Config): void {
+  const path = resolve(config.baseDir, target.path);
+  if (target.harness === "agy") {
+    regenAgyTarget(path, config, target.autonomous);
+  } else {
+    regenVibeTarget(path, config, target.autonomous);
+  }
 }

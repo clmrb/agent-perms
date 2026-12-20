@@ -34,6 +34,12 @@ path = ".vibe/config.toml"
 autonomous = false
 ```
 
+A target carries an optional `harness` key: `"vibe"` (default, the TOML block
+between markers) or `"agy"` (a JSON settings file whose `permissions` key is
+owned by agent-perms; the other keys are kept). An `agy` target with
+`autonomous = true` gets the `[autonomous] deny` entries, for a session file
+passed with `agy --settings`.
+
 [`permissions.example.toml`](../permissions.example.toml) is a neutral starting
 point.
 
@@ -43,6 +49,7 @@ point.
 | --- | --- |
 | `agent-perms claude` | Print the `permissions` JSON fragment for a Claude Code settings file (`Bash(cmd)`, `Bash(cmd:*)`, `Read(path/**)` grants, `Bash(cmd:*)` denies). Apply it by hand — never let an agent edit its own permission file. Claude read grants use `//` for absolute paths (a single `/` is relative to the settings file in Claude Code). |
 | `agent-perms vibe [--autonomous]` | Print the `[tools.bash]` TOML block for a Mistral Vibe config; `--autonomous` adds the `[autonomous]` denies to the denylist. |
+| `agent-perms agy [--autonomous]` | Print the `permissions` JSON object of an Antigravity CLI (`agy`) settings file; `--autonomous` adds the `[autonomous]` denies. Details and refused rules: [`harnesses/agy.md`](harnesses/agy.md). |
 | `agent-perms regen` | Rewrite the generated block in every target, preserving the rest of each file (including an `applied_migrations` stamp Vibe writes back). |
 | `agent-perms check` | Verify semantically that every target matches the canonical config; exit 1 when one is stale. The comparison parses the target and compares sets, so reformatting does not fail it. |
 

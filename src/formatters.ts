@@ -6,13 +6,14 @@
  * {@link TargetFormatter} and be passed directly to `AgentPerms.format()` without
  * modifying the core.
  */
+import { agySettings } from "./agy.ts";
 import { claudeFragment, claudeReadGrant } from "./claude.ts";
 import type { PermissionsPolicy } from "./config.ts";
-import { checkVibeTarget, regenVibeTarget } from "./targets.ts";
+import { checkAgyTarget, checkVibeTarget, regenAgyTarget, regenVibeTarget } from "./targets.ts";
 import { MARK_BEGIN, MARK_END, vibeBlock, vibeDeny, vibeReadGrant } from "./vibe.ts";
 
 /** Built-in formatter names supported out of the box. */
-export type FormatterName = "claude" | "vibe";
+export type FormatterName = "claude" | "vibe" | "agy";
 
 /** Options passed to {@link TargetFormatter.format} and target helpers. */
 export interface FormatOptions {
@@ -139,10 +140,55 @@ export class VibeFormatter implements TargetFormatter {
   }
 }
 
+/**
+ * Formatter for Antigravity CLI (`agy`) settings files: the `permissions` object of an
+ * agy settings file, with `[autonomous] deny` entries when `autonomous` is set.
+ */
+export class AgyFormatter implements TargetFormatter {
+  /** Harness identifier (`"agy"`). */
+  readonly name: FormatterName = "agy";
+
+  /**
+   * Renders the agy settings JSON object (only the `permissions` key).
+   *
+   * @param config Canonical permissions policy.
+   * @param options Formatting options; `autonomous: true` appends `[autonomous] deny`.
+   * @returns Pretty-printed JSON object ending with a trailing newline.
+   * @throws ConfigError when a rule cannot be expressed in agy.
+   */
+  format(config: PermissionsPolicy, options?: FormatOptions): string {
+    return agySettings(config, options?.autonomous === true);
+  }
+
+  /**
+   * Verifies semantically whether an agy settings file matches the policy.
+   *
+   * @param filePath Path to the settings file.
+   * @param config Canonical permissions policy.
+   * @param options Formatting options (`autonomous`).
+   * @returns `true` when in sync, `false` when stale, missing, or unparsable.
+   */
+  checkTarget(filePath: string, config: PermissionsPolicy, options?: FormatOptions): boolean {
+    return checkAgyTarget(filePath, config, options?.autonomous === true);
+  }
+
+  /**
+   * Rewrites the `permissions` key of an agy settings file, keeping its other keys.
+   *
+   * @param filePath Path to the settings file.
+   * @param config Canonical permissions policy.
+   * @param options Formatting options (`autonomous`).
+   */
+  regenTarget(filePath: string, config: PermissionsPolicy, options?: FormatOptions): void {
+    regenAgyTarget(filePath, config, options?.autonomous === true);
+  }
+}
+
 /** Registry of built-in target formatters keyed by harness name. */
 export const FORMATTERS: Readonly<Record<FormatterName, TargetFormatter>> = Object.freeze({
   claude: new ClaudeFormatter(),
   vibe: new VibeFormatter(),
+  agy: new AgyFormatter(),
 });
 
 export {
