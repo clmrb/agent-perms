@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-      # With @clmrb/agent-perms in devDependencies (vendored copy: node src/cli.ts check).
+      # With @e8g/agent-perms in devDependencies (vendored copy: node src/cli.ts check).
       - run: corepack enable && pnpm install --frozen-lockfile
       - run: pnpm exec agent-perms --config permissions.toml check
       - run: pnpm test

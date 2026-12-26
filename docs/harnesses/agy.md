@@ -101,7 +101,7 @@ With a scratch `HOME` (never the real one), agy 1.5.13 reads:
 
 ### Not expressible from permissions.toml
 
-The `@clmrb/agent-perms` package generates configs from a `permissions.toml` file with:
+The `@e8g/agent-perms` package generates configs from a `permissions.toml` file with:
 - (a) Lists of allowed/denied command prefixes (`[bash]`).
 - (b) Additional denials for autonomous sessions (`[autonomous]`).
 - (c) Allowed read paths (`[read]`).

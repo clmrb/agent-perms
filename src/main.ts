@@ -5,7 +5,7 @@
  *
  * @example Load a policy and format or verify targets
  * ```ts
- * import { AgentPerms } from "@clmrb/agent-perms";
+ * import { AgentPerms } from "@e8g/agent-perms";
  *
  * const perms = AgentPerms.fromFile("permissions.toml");
  * console.log(perms.format("claude"));
@@ -14,7 +14,7 @@
  *
  * @example Run the CLI entry point programmatically
  * ```ts
- * import { main } from "@clmrb/agent-perms";
+ * import { main } from "@e8g/agent-perms";
  *
  * const exitCode = main(["--config", "permissions.toml", "check"]);
  * ```

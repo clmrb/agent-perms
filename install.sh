@@ -2,7 +2,7 @@
 # Installs agent-perms from the GitHub releases: one self-contained JavaScript
 # file (~17 KB) run by the Node.js already on the machine (22 or later).
 #
-#   curl -fsSL https://raw.githubusercontent.com/clmrb/agent-perms/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/e8g-org/agent-perms/main/install.sh | sh
 #
 # Environment:
 #   AGENT_PERMS_VERSION      release tag to install (default: the latest release), e.g. vX.Y.Z
@@ -11,7 +11,7 @@
 # The file is checked against the release SHA256SUMS before anything is installed.
 set -eu
 
-repo="clmrb/agent-perms"
+repo="e8g-org/agent-perms"
 version="${AGENT_PERMS_VERSION:-latest}"
 install_dir="${AGENT_PERMS_INSTALL_DIR:-$HOME/.local/bin}"
 
@@ -20,7 +20,7 @@ fail() {
   exit 1
 }
 
-command -v node > /dev/null 2>&1 || fail "needs Node.js 22 or later (or use npx @clmrb/agent-perms)"
+command -v node > /dev/null 2>&1 || fail "needs Node.js 22 or later (or use npx @e8g/agent-perms)"
 node_major="$(node -p 'process.versions.node.split(".")[0]')"
 [ "$node_major" -ge 22 ] || fail "needs Node.js 22 or later, found $(node --version)"
 asset="agent-perms.mjs"
