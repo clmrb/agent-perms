@@ -4,13 +4,13 @@
 agents, many harnesses, zero drift.
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@clmrb/agent-perms"><img src="https://img.shields.io/npm/v/@clmrb/agent-perms?logo=npm&label=npm" alt="npm version"></a>
-  <a href="https://jsr.io/@clmrb/agent-perms"><img src="https://jsr.io/badges/@clmrb/agent-perms" alt="JSR version"></a>
-  <a href="https://jsr.io/@clmrb/agent-perms/score"><img src="https://jsr.io/badges/@clmrb/agent-perms/score" alt="JSR score"></a>
-  <a href="https://github.com/clmrb/agent-perms/releases/latest"><img src="https://img.shields.io/github/v/release/clmrb/agent-perms?logo=github&label=release" alt="GitHub release"></a>
-  <a href="https://github.com/clmrb/agent-perms/actions/workflows/ci.yml"><img src="https://github.com/clmrb/agent-perms/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
-  <img src="https://img.shields.io/node/v/@clmrb/agent-perms?logo=nodedotjs" alt="Node version">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/clmrb/agent-perms" alt="MIT license"></a>
+  <a href="https://www.npmjs.com/package/@e8g/agent-perms"><img src="https://img.shields.io/npm/v/@e8g/agent-perms?logo=npm&label=npm" alt="npm version"></a>
+  <a href="https://jsr.io/@e8g/agent-perms"><img src="https://jsr.io/badges/@e8g/agent-perms" alt="JSR version"></a>
+  <a href="https://jsr.io/@e8g/agent-perms/score"><img src="https://jsr.io/badges/@e8g/agent-perms/score" alt="JSR score"></a>
+  <a href="https://github.com/e8g-org/agent-perms/releases/latest"><img src="https://img.shields.io/github/v/release/e8g-org/agent-perms?logo=github&label=release" alt="GitHub release"></a>
+  <a href="https://github.com/e8g-org/agent-perms/actions/workflows/ci.yml"><img src="https://github.com/e8g-org/agent-perms/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <img src="https://img.shields.io/node/v/@e8g/agent-perms?logo=nodedotjs" alt="Node version">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/e8g-org/agent-perms" alt="MIT license"></a>
 </p>
 
 <p align="center">
@@ -44,8 +44,8 @@ stale.
 Node.js 22 or later, zero dependencies (Deno and Bun work too):
 
 ```sh
-npx @clmrb/agent-perms check     # try it now, nothing installed
-pnpm add -D --save-exact @clmrb/agent-perms && pnpm exec agent-perms check
+npx @e8g/agent-perms check     # try it now, nothing installed
+pnpm add -D --save-exact @e8g/agent-perms && pnpm exec agent-perms check
 ```
 
 Other channels (`install.sh`, JSR, manual download, vendoring, provenance):
@@ -58,11 +58,11 @@ Mistral Vibe, opencode, Cursor…) so it can inspect your repository, author
 `permissions.toml`, regenerate targets and wire CI:
 
 ```text
-Read https://raw.githubusercontent.com/clmrb/agent-perms/main/llms.txt and set up @clmrb/agent-perms in this repository.
+Read https://raw.githubusercontent.com/e8g-org/agent-perms/main/llms.txt and set up @e8g/agent-perms in this repository.
 ```
 
 `llms.txt` is also bundled in the npm package at
-`node_modules/@clmrb/agent-perms/llms.txt` for offline agents.
+`node_modules/@e8g/agent-perms/llms.txt` for offline agents.
 
 ## The canonical file
 
@@ -113,7 +113,7 @@ never the blocks. File format, command details and limits:
 ## Programmatic API
 
 ```ts
-import { AgentPerms, type TargetFormatter } from "@clmrb/agent-perms";
+import { AgentPerms, type TargetFormatter } from "@e8g/agent-perms";
 
 const perms = AgentPerms.fromFile("permissions.toml", ".");
 // Or parse purely in memory: AgentPerms.parse(tomlSource)
@@ -147,5 +147,5 @@ pnpm install && pnpm test && pnpm run typecheck && pnpm run lint
 Install: [docs/install.md](docs/install.md) · CI: [docs/ci.md](docs/ci.md) ·
 Reference: [docs/reference.md](docs/reference.md) · LLM setup:
 [llms.txt](llms.txt) · Releases: [changelog](docs/changelog.md) · Sibling
-project: [llm-registry](https://github.com/clmrb/llm-registry), the same idea
+project: [llm-registry](https://github.com/e8g-org/llm-registry), the same idea
 for models. MIT license.

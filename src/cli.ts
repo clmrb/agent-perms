@@ -5,7 +5,7 @@
  *
  * @example Run it from JSR with Deno
  * ```sh
- * deno run --allow-read --allow-write jsr:@clmrb/agent-perms/cli check
+ * deno run --allow-read --allow-write jsr:@e8g/agent-perms/cli check
  * ```
  *
  * @module

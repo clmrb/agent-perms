@@ -1,16 +1,16 @@
 {
-  "name": "@clmrb/agent-perms",
-  "version": "0.2.1",
+  "name": "@e8g/agent-perms",
+  "version": "0.3.0",
   "description": "One canonical permissions file for AI coding agents, many harnesses, zero drift.",
   "type": "module",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/clmrb/agent-perms.git"
+    "url": "git+https://github.com/e8g-org/agent-perms.git"
   },
-  "homepage": "https://github.com/clmrb/agent-perms#readme",
+  "homepage": "https://github.com/e8g-org/agent-perms#readme",
   "bugs": {
-    "url": "https://github.com/clmrb/agent-perms/issues"
+    "url": "https://github.com/e8g-org/agent-perms/issues"
   },
   "keywords": [
     "ai-agents",

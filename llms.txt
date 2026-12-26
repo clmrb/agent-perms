@@ -2,7 +2,7 @@
 
 > One canonical `permissions.toml` file for AI coding agents, many harnesses (Claude Code, Mistral Vibe, custom formatters), zero drift. Zero runtime dependencies; Node.js 22+ (Deno and Bun also work).
 
-This file gives an LLM or coding agent everything it needs to install, configure and wire `@clmrb/agent-perms` into a repository accurately.
+This file gives an LLM or coding agent everything it needs to install, configure and wire `@e8g/agent-perms` into a repository accurately.
 
 ## Hard rules
 
@@ -13,7 +13,7 @@ This file gives an LLM or coding agent everything it needs to install, configure
 
 ## Setup playbook
 
-Follow these steps when asked to set up `@clmrb/agent-perms` in a repository:
+Follow these steps when asked to set up `@e8g/agent-perms` in a repository:
 
 1. **Inspect the repository first.**
    - Check the package manager (`pnpm-lock.yaml`, `package-lock.json`, `bun.lock*`, or no Node project).
@@ -25,17 +25,17 @@ Follow these steps when asked to set up `@clmrb/agent-perms` in a repository:
    - Any project-specific commands to allow (e.g. `pnpm test`, `pytest`, `cargo test`) or deny.
 3. **Install the CLI.**
    - In a JS/TS project (preferred, pinned for CI and teammates):
-     - pnpm: `pnpm add -D --save-exact @clmrb/agent-perms`
-     - npm: `npm install -D --save-exact @clmrb/agent-perms`
-     - bun: `bun add -d --exact @clmrb/agent-perms`
-   - Without a `package.json`: run on demand with `npx @clmrb/agent-perms <cmd>`, or install globally via `curl -fsSL https://raw.githubusercontent.com/clmrb/agent-perms/main/install.sh | sh` (checksum-verified single file in `~/.local/bin`), or via Deno (`deno run --allow-read --allow-write jsr:@clmrb/agent-perms/cli <cmd>`).
-4. **Create `permissions.toml`** (start from `node_modules/@clmrb/agent-perms/permissions.example.toml` or the schema below).
+     - pnpm: `pnpm add -D --save-exact @e8g/agent-perms`
+     - npm: `npm install -D --save-exact @e8g/agent-perms`
+     - bun: `bun add -d --exact @e8g/agent-perms`
+   - Without a `package.json`: run on demand with `npx @e8g/agent-perms <cmd>`, or install globally via `curl -fsSL https://raw.githubusercontent.com/e8g-org/agent-perms/main/install.sh | sh` (checksum-verified single file in `~/.local/bin`), or via Deno (`deno run --allow-read --allow-write jsr:@e8g/agent-perms/cli <cmd>`).
+4. **Create `permissions.toml`** (start from `node_modules/@e8g/agent-perms/permissions.example.toml` or the schema below).
    - Put safe read-only & verification commands in `[bash] allow`.
    - Put always-forbidden commands (e.g. `"sudo"`, `"tmux"`) in `[bash] deny`.
    - Put unattended-only restrictions (e.g. `"git push"`, `"git merge"`, `"git commit"`) in `[autonomous] deny`.
    - Declare each Mistral Vibe file as a `[[target]]` with `path` and `autonomous`.
 5. **Generate and verify targets.**
-   - Run `pnpm exec agent-perms regen` (or `npx @clmrb/agent-perms regen`).
+   - Run `pnpm exec agent-perms regen` (or `npx @e8g/agent-perms regen`).
    - Run `pnpm exec agent-perms check` and confirm exit code `0` (`Generated blocks in sync with permissions.toml`).
 6. **Handle Claude Code settings safely.**
    - Run `pnpm exec agent-perms claude` and show the printed JSON fragment to the user so they can paste/merge it into `.claude/settings.json` or `~/.claude/settings.json` by hand.
@@ -116,7 +116,7 @@ import {
   type PermissionsPolicy,
   type TargetFormatter,
   type CheckResult,
-} from "@clmrb/agent-perms";
+} from "@e8g/agent-perms";
 
 const perms = AgentPerms.fromFile("permissions.toml", ".");
 // Or in memory: AgentPerms.parse(tomlSource, { path: "permissions.toml", baseDir: "." })
@@ -148,9 +148,9 @@ Add a check step to `.github/workflows/ci.yml`:
 
 ## Docs
 
-- README: https://raw.githubusercontent.com/clmrb/agent-perms/main/README.md
-- Example config: https://raw.githubusercontent.com/clmrb/agent-perms/main/permissions.example.toml
-- Reference: https://raw.githubusercontent.com/clmrb/agent-perms/main/docs/reference.md
-- Install channels: https://raw.githubusercontent.com/clmrb/agent-perms/main/docs/install.md
-- CI recipe: https://raw.githubusercontent.com/clmrb/agent-perms/main/docs/ci.md
-- Changelog: https://raw.githubusercontent.com/clmrb/agent-perms/main/docs/changelog.md
+- README: https://raw.githubusercontent.com/e8g-org/agent-perms/main/README.md
+- Example config: https://raw.githubusercontent.com/e8g-org/agent-perms/main/permissions.example.toml
+- Reference: https://raw.githubusercontent.com/e8g-org/agent-perms/main/docs/reference.md
+- Install channels: https://raw.githubusercontent.com/e8g-org/agent-perms/main/docs/install.md
+- CI recipe: https://raw.githubusercontent.com/e8g-org/agent-perms/main/docs/ci.md
+- Changelog: https://raw.githubusercontent.com/e8g-org/agent-perms/main/docs/changelog.md
